@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nossa Rotina</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap');
+  :root {
+    --bg: #F7F5F0; --surface: #FFFFFF; --fernanda: #C96A4A; --noivo: #4A7C8E;
+    --ambos: #7C6E9A; --text: #1E1C19; --muted: #8A8680; --border: #E8E4DC;
+    --green: #4A8C5C; --tag-bg-f: #FAE8E2; --tag-bg-n: #E2EFF3;
+    --tag-bg-a: #EDE8F5; --tag-bg-g: #E2F0E8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  header { background: var(--text); padding: 22px 20px 18px; }
+  header h1 { font-family: 'DM Serif Display', serif; font-size: 22px; color: #F7F5F0; }
+  header p { font-size: 11px; color: #8A8680; margin-top: 3px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .legend { display: flex; gap: 14px; margin-top: 12px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #aaa; text-transform: uppercase; letter-spacing: 0.4px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .dot-f { background: var(--fernanda); } .dot-n { background: var(--noivo); }
+  .dot-a { background: var(--ambos); } .dot-g { background: var(--green); }
+  .day-selector { display: flex; overflow-x: auto; gap: 8px; padding: 14px 16px; background: #F0EDE6; border-bottom: 1px solid var(--border); scrollbar-width: none; }
+  .day-selector::-webkit-scrollbar { display: none; }
+  .day-pill { flex-shrink: 0; padding: 7px 16px; border-radius: 20px; font-size: 13px; font-weight: 500; color: var(--muted); background: transparent; border: 1px solid var(--border); cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; white-space: nowrap; }
+  .day-pill:hover { border-color: #aaa; color: var(--text); }
+  .day-pill.active { background: var(--text); color: #fff; border-color: var(--text); }
+  .content { padding: 18px 16px 80px; max-width: 560px; margin: 0 auto; }
+  .day-panel { display: none; }
+  .day-panel.active { display: block; }
+  .section-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 22px 0 9px; }
+  .section-label:first-child { margin-top: 4px; }
+  .task-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 13px 15px; margin-bottom: 7px; display: flex; align-items: flex-start; gap: 11px; cursor: pointer; transition: all 0.15s; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .task-card:active { background: #f5f3ee; }
+  .task-card.done { opacity: 0.4; }
+  .task-card.done .task-title { text-decoration: line-through; }
+  .check-circle { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .task-card.done .check-circle { background: var(--green); border-color: var(--green); }
+  .check-icon { display: none; }
+  .task-card.done .check-icon { display: block; }
+  .task-body { flex: 1; min-width: 0; }
+  .task-title { font-size: 14px; font-weight: 500; line-height: 1.4; }
+  .task-meta { display: flex; gap: 5px; margin-top: 5px; flex-wrap: wrap; align-items: center; }
+  .tag { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.3px; white-space: nowrap; }
+  .tag-f { background: var(--tag-bg-f); color: var(--fernanda); }
+  .tag-n { background: var(--tag-bg-n); color: var(--noivo); }
+  .tag-a { background: var(--tag-bg-a); color: var(--ambos); }
+  .tag-g { background: var(--tag-bg-g); color: var(--green); }
+  .time-tag { font-size: 11px; color: var(--muted); }
+  .meeting-badge { background: #FFE8E2; border: 1px solid #F5C6BB; border-radius: 6px; padding: 2px 8px; font-size: 10px; font-weight: 600; color: var(--fernanda); text-transform: uppercase; letter-spacing: 0.3px; white-space: nowrap; }
+  .therapy-badge { background: #EDE8F5; border: 1px solid #C9BFEA; border-radius: 6px; padding: 2px 8px; font-size: 10px; font-weight: 600; color: var(--ambos); text-transform: uppercase; letter-spacing: 0.3px; white-space: nowrap; }
+  .tip-box { background: #FFFBF0; border: 1px solid #EDD98A; border-left: 3px solid #C8A733; border-radius: 8px; padding: 12px 14px; margin: 4px 0 16px; font-size: 12.5px; color: #6B5B1A; line-height: 1.6; }
+  .tip-box strong { font-weight: 600; }
+  .reset-btn { background: none; border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 12px; color: var(--muted); cursor: pointer; margin-top: 24px; font-family: 'DM Sans', sans-serif; display: block; width: 100%; }
+  .info-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 15px; margin-bottom: 10px; }
+  .info-card h3 { font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+  .info-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; gap: 12px; }
+  .info-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .info-name { font-weight: 500; flex-shrink: 0; }
+  .info-detail { color: var(--muted); font-size: 12px; text-align: right; }
+  .exercise-block { background: var(--tag-bg-g); border-radius: 8px; padding: 12px 14px; margin-top: 8px; }
+  .exercise-block h4 { font-size: 11px; font-weight: 600; color: var(--green); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .ex-row { font-size: 13px; color: #2E5E3E; padding: 4px 0; display: flex; gap: 8px; line-height: 1.4; }
+  .ex-row::before { content: "→"; color: var(--green); flex-shrink: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Nossa Rotina 🏠</h1>
+  <p>Home office · Segunda a domingo</p>
+  <div class="legend">
+    <div class="legend-item"><div class="dot dot-f"></div> Fernanda</div>
+    <div class="legend-item"><div class="dot dot-n"></div> Noivo</div>
+    <div class="legend-item"><div class="dot dot-a"></div> Juntos</div>
+    <div class="legend-item"><div class="dot dot-g"></div> Saúde</div>
+  </div>
+</header>
+
+<div class="day-selector">
+  <button class="day-pill active" data-day="seg">Segunda</button>
+  <button class="day-pill" data-day="ter">Terça</button>
+  <button class="day-pill" data-day="qua">Quarta</button>
+  <button class="day-pill" data-day="qui">Quinta</button>
+  <button class="day-pill" data-day="sex">Sexta</button>
+  <button class="day-pill" data-day="sab">Sábado</button>
+  <button class="day-pill" data-day="dom">Domingo</button>
+  <button class="day-pill" data-day="cardapio">🥗 Cardápio</button>
+  <button class="day-pill" data-day="exercicio">🏃 Exercícios</button>
+</div>
+
+<div class="content">
+
+<!-- SEGUNDA -->
+<div class="day-panel active" id="seg">
+  <div class="tip-box"><strong>Regra da semana:</strong> Casa limpa do sábado. Durante a semana só cozinha e louça. Cada um trabalha 8h no que é seu.</div>
+
+  <div class="section-label">Manhã — 7h</div>
+  <div class="task-card" data-id="seg-1" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Acordar + higiene pessoal + se arrumar</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">7h – 7h30</span></div></div></div>
+  <div class="task-card" data-id="seg-2" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Café da manhã juntos</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">7h30 – 8h</span></div></div></div>
+  <div class="task-card" data-id="seg-3" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Lavar louça do café</div><div class="task-meta"><span class="tag tag-n">Noivo</span><span class="time-tag">8h</span></div></div></div>
+
+  <div class="section-label">Trabalho — 8h às 17h</div>
+  <div class="task-card" data-id="seg-4" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Trabalho — bloco da manhã</div><div class="task-meta"><span class="tag tag-f">Fernanda</span><span class="time-tag">8h – 12h</span></div></div></div>
+  <div class="task-card" data-id="seg-5" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Projeto — bloco da manhã</div><div class="task-meta"><span class="tag tag-n">Noivo</span><span class="time-tag">8h – 11h30</span></div></div></div>
+  <div class="task-card" data-id="seg-6" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Preparar almoço para os dois</div><div class="task-meta"><span class="tag tag-n">Noivo</span><span class="time-tag">11h30 – 12h</span></div></div></div>
+  <div class="task-card" data-id="seg-7" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Almoço juntos — pausa real</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">12h – 13h</span></div></div></div>
+  <div class="task-card" data-id="seg-8" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Lavar louça do almoço</div><div class="task-meta"><span class="tag tag-n">Noivo</span><span class="time-tag">13h</span></div></div></div>
+  <div class="task-card" data-id="seg-9" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Trabalho — bloco da tarde</div><div class="task-meta"><span class="tag tag-f">Fernanda</span><span class="time-tag">13h – 17h</span></div></div></div>
+  <div class="task-card" data-id="seg-10" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Projeto — bloco da tarde</div><div class="task-meta"><span class="tag tag-n">Noivo</span><span class="time-tag">13h – 17h</span></div></div></div>
+
+  <div class="section-label">Noite — após 17h</div>
+  <div class="task-card" data-id="seg-11" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Caminhada juntos (30 min)</div><div class="task-meta"><span class="tag tag-g">Saúde</span><span class="tag tag-a">Juntos</span><span class="time-tag">17h15 – 17h45</span></div></div></div>
+  <div class="task-card" data-id="seg-12" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Banho — higiene pessoal noturna</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">17h45 – 18h15</span></div></div></div>
+  <div class="task-card" data-id="seg-13" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Noivo prepara jantar</div><div class="task-meta"><span class="tag tag-n">Noivo</span><span class="time-tag">18h15 – 19h</span></div></div></div>
+  <div class="task-card" data-id="seg-14" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Jantar juntos</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">19h – 19h45</span></div></div></div>
+  <div class="task-card" data-id="seg-15" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Fernanda lava louça do jantar</div><div class="task-meta"><span class="tag tag-f">Fernanda</span><span class="time-tag">Após jantar</span></div></div></div>
+  <div class="task-card" data-id="seg-16" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Tempo livre — série, leitura, descanso</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">20h30 em diante</span></div></div></div>
+  <button class="reset-btn" onclick="resetDay('seg')">Limpar marcações</button>
+</div>
+
+<!-- TERÇA -->
+<div class="day-panel" id="ter">
+  <div class="tip-box"><strong>Terça: reunião às 11h30 + terapia às 19h.</strong> Noivo prepara almoço durante a reunião. Após a terapia, jantar leve — noivo janta antes se tiver fome.</div>
+
+  <div class="section-label">Manhã — 7h</div>
+  <div class="task-card" data-id="ter-1" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Acordar + higiene pessoal + se arrumar</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">7h – 7h30</span></div></div></div>
+  <div class="task-card" data-id="ter-2" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Café da manhã juntos</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">7h30 – 8h</span></div></div></div>
+  <div class="task-card" data-id="ter-3" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Lavar louça do café</div><div class="task-meta"><span class="tag tag-n">Noivo</span><span class="time-tag">8h</span></div></div></div>
+
+  <div class="section-label">Trabalho</div>
+  <div class="task-card" data-id="ter-4" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Trabalho — bloco focado</div><div class="task-meta"><span class="tag tag-f">Fernanda</span><span class="time-tag">8h – 11h30</span></div></div></div>
+  <div class="task-card" data-id="ter-5" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Projeto — bloco focado</div><div class="task-meta"><span class="tag tag-n">Noivo</span><span class="time-tag">8h – 11h</span></div></div></div>
+  <div class="task-card" data-id="ter-6" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Reunião fixa</div><div class="task-meta"><span class="tag tag-f">Fernanda</span><span class="meeting-badge">📅 11h30</span></div></div></div>
+  <div class="task-card" data-id="ter-7" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Preparar almoço enquanto Fernanda está em reunião</div><div class="task-meta"><span class="tag tag-n">Noivo</span><span class="time-tag">11h – 12h</span></div></div></div>
+  <div class="task-card" data-id="ter-8" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Almoço juntos</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">12h – 13h</span></div></div></div>
+  <div class="task-card" data-id="ter-9" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Lavar louça do almoço</div><div class="task-meta"><span class="tag tag-n">Noivo</span><span class="time-tag">13h</span></div></div></div>
+  <div class="task-card" data-id="ter-10" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Trabalho — bloco da tarde</div><div class="task-meta"><span class="tag tag-f">Fernanda</span><span class="time-tag">13h – 17h</span></div></div></div>
+  <div class="task-card" data-id="ter-11" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Projeto — bloco da tarde</div><div class="task-meta"><span class="tag tag-n">Noivo</span><span class="time-tag">13h – 17h</span></div></div></div>
+
+  <div class="section-label">Noite</div>
+  <div class="task-card" data-id="ter-12" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Treino funcional em casa (30 min)</div><div class="task-meta"><span class="tag tag-g">Saúde</span><span class="tag tag-a">Juntos</span><span class="time-tag">17h15 – 17h45</span></div></div></div>
+  <div class="task-card" data-id="ter-13" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Banho — higiene pessoal noturna</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">17h45 – 18h15</span></div></div></div>
+  <div class="task-card" data-id="ter-14" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Noivo janta — Fernanda lanche leve antes da terapia</div><div class="task-meta"><span class="tag tag-n">Noivo</span><span class="time-tag">18h15 – 19h</span></div></div></div>
+  <div class="task-card" data-id="ter-15" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Terapia de Fernanda</div><div class="task-meta"><span class="tag tag-f">Fernanda</span><span class="therapy-badge">🧠 Terapia 19h</span></div></div></div>
+  <div class="task-card" data-id="ter-16" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Fernanda janta ao voltar — momento de descanso</div><div class="task-meta"><span class="tag tag-f">Fernanda</span><span class="time-tag">Após terapia</span></div></div></div>
+  <button class="reset-btn" onclick="resetDay('ter')">Limpar marcações</button>
+</div>
+
+<!-- QUARTA -->
+<div class="day-panel" id="qua">
+  <div class="tip-box"><strong>Quarta — meio da semana.</strong> Dia equilibrado. Check-in do casal no jantar: só 5 minutinhos sobre como está indo a semana.</div>
+
+  <div class="section-label">Manhã — 7h</div>
+  <div class="task-card" data-id="qua-1" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Acordar + higiene pessoal + se arrumar</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">7h – 7h30</span></div></div></div>
+  <div class="task-card" data-id="qua-2" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Café da manhã juntos</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">7h30 – 8h</span></div></div></div>
+  <div class="task-card" data-id="qua-3" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Lavar louça do café</div><div class="task-meta"><span class="tag tag-n">Noivo</span><span class="time-tag">8h</span></div></div></div>
+
+  <div class="section-label">Trabalho</div>
+  <div class="task-card" data-id="qua-4" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Trabalho — bloco da manhã</div><div class="task-meta"><span class="tag tag-f">Fernanda</span><span class="time-tag">8h – 12h</span></div></div></div>
+  <div class="task-card" data-id="qua-5" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Projeto — bloco da manhã</div><div class="task-meta"><span class="tag tag-n">Noivo</span><span class="time-tag">8h – 11h30</span></div></div></div>
+  <div class="task-card" data-id="qua-6" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Preparar almoço</div><div class="task-meta"><span class="tag tag-n">Noivo</span><span class="time-tag">11h30 – 12h</span></div></div></div>
+  <div class="task-card" data-id="qua-7" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Almoço juntos</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">12h – 13h</span></div></div></div>
+  <div class="task-card" data-id="qua-8" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Lavar louça do almoço</div><div class="task-meta"><span class="tag tag-n">Noivo</span><span class="time-tag">13h</span></div></div></div>
+  <div class="task-card" data-id="qua-9" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Trabalho — bloco da tarde</div><div class="task-meta"><span class="tag tag-f">Fernanda</span><span class="time-tag">13h – 17h</span></div></div></div>
+  <div class="task-card" data-id="qua-10" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Projeto — bloco da tarde</div><div class="task-meta"><span class="tag tag-n">Noivo</span><span class="time-tag">13h – 17h</span></div></div></div>
+
+  <div class="section-label">Noite</div>
+  <div class="task-card" data-id="qua-11" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Caminhada juntos (30 min)</div><div class="task-meta"><span class="tag tag-g">Saúde</span><span class="tag tag-a">Juntos</span><span class="time-tag">17h15 – 17h45</span></div></div></div>
+  <div class="task-card" data-id="qua-12" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Banho — higiene pessoal noturna</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">17h45 – 18h15</span></div></div></div>
+  <div class="task-card" data-id="qua-13" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Jantar + check-in rápido do casal</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">18h30 – 19h30</span></div></div></div>
+  <div class="task-card" data-id="qua-14" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Fernanda lava louça do jantar</div><div class="task-meta"><span class="tag tag-f">Fernanda</span><span class="time-tag">Após jantar</span></div></div></div>
+  <button class="reset-btn" onclick="resetDay('qua')">Limpar marcações</button>
+</div>
+
+<!-- QUINTA -->
+<div class="day-panel" id="qui">
+  <div class="tip-box"><strong>Quinta: reunião às 11h30.</strong> Mesmo esquema da terça. À noite, planejar a lista de compras do fim de semana.</div>
+
+  <div class="section-label">Manhã — 7h</div>
+  <div class="task-card" data-id="qui-1" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Acordar + higiene pessoal + se arrumar</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">7h – 7h30</span></div></div></div>
+  <div class="task-card" data-id="qui-2" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Café da manhã juntos</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">7h30 – 8h</span></div></div></div>
+  <div class="task-card" data-id="qui-3" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Lavar louça do café</div><div class="task-meta"><span class="tag tag-n">Noivo</span><span class="time-tag">8h</span></div></div></div>
+
+  <div class="section-label">Trabalho</div>
+  <div class="task-card" data-id="qui-4" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Trabalho — bloco focado</div><div class="task-meta"><span class="tag tag-f">Fernanda</span><span class="time-tag">8h – 11h30</span></div></div></div>
+  <div class="task-card" data-id="qui-5" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Projeto — bloco focado</div><div class="task-meta"><span class="tag tag-n">Noivo</span><span class="time-tag">8h – 11h</span></div></div></div>
+  <div class="task-card" data-id="qui-6" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Reunião fixa</div><div class="task-meta"><span class="tag tag-f">Fernanda</span><span class="meeting-badge">📅 11h30</span></div></div></div>
+  <div class="task-card" data-id="qui-7" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Preparar almoço enquanto Fernanda está em reunião</div><div class="task-meta"><span class="tag tag-n">Noivo</span><span class="time-tag">11h – 12h</span></div></div></div>
+  <div class="task-card" data-id="qui-8" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Almoço juntos</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">12h – 13h</span></div></div></div>
+  <div class="task-card" data-id="qui-9" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Lavar louça do almoço</div><div class="task-meta"><span class="tag tag-n">Noivo</span><span class="time-tag">13h</span></div></div></div>
+  <div class="task-card" data-id="qui-10" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Trabalho — bloco da tarde</div><div class="task-meta"><span class="tag tag-f">Fernanda</span><span class="time-tag">13h – 17h</span></div></div></div>
+  <div class="task-card" data-id="qui-11" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Projeto — bloco da tarde</div><div class="task-meta"><span class="tag tag-n">Noivo</span><span class="time-tag">13h – 17h</span></div></div></div>
+
+  <div class="section-label">Noite</div>
+  <div class="task-card" data-id="qui-12" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Treino funcional em casa (30 min)</div><div class="task-meta"><span class="tag tag-g">Saúde</span><span class="tag tag-a">Juntos</span><span class="time-tag">17h15 – 17h45</span></div></div></div>
+  <div class="task-card" data-id="qui-13" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Banho — higiene pessoal noturna</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">17h45 – 18h15</span></div></div></div>
+  <div class="task-card" data-id="qui-14" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Jantar juntos</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">18h30 – 19h30</span></div></div></div>
+  <div class="task-card" data-id="qui-15" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Planejar cardápio + lista de compras</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">19h30 – 20h</span></div></div></div>
+  <button class="reset-btn" onclick="resetDay('qui')">Limpar marcações</button>
+</div>
+
+<!-- SEXTA -->
+<div class="day-panel" id="sex">
+  <div class="tip-box"><strong>Sexta — fechar a semana bem.</strong> Noivo faz as compras durante a tarde com a lista da quinta. Noite do casal.</div>
+
+  <div class="section-label">Manhã — 7h</div>
+  <div class="task-card" data-id="sex-1" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Acordar + higiene pessoal + se arrumar</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">7h – 7h30</span></div></div></div>
+  <div class="task-card" data-id="sex-2" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Café da manhã juntos</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">7h30 – 8h</span></div></div></div>
+  <div class="task-card" data-id="sex-3" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Trabalho — bloco da manhã</div><div class="task-meta"><span class="tag tag-f">Fernanda</span><span class="time-tag">8h – 12h</span></div></div></div>
+  <div class="task-card" data-id="sex-4" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Projeto — bloco da manhã</div><div class="task-meta"><span class="tag tag-n">Noivo</span><span class="time-tag">8h – 12h</span></div></div></div>
+  <div class="task-card" data-id="sex-5" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Almoço juntos — clima de sexta</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">12h – 13h</span></div></div></div>
+  <div class="task-card" data-id="sex-6" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Trabalho — bloco final da semana</div><div class="task-meta"><span class="tag tag-f">Fernanda</span><span class="time-tag">13h – 17h</span></div></div></div>
+  <div class="task-card" data-id="sex-7" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Compras da semana (lista da quinta)</div><div class="task-meta"><span class="tag tag-n">Noivo</span><span class="time-tag">13h30 – 15h</span></div></div></div>
+  <div class="task-card" data-id="sex-8" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Projeto — continuação</div><div class="task-meta"><span class="tag tag-n">Noivo</span><span class="time-tag">15h – 17h</span></div></div></div>
+
+  <div class="section-label">Noite</div>
+  <div class="task-card" data-id="sex-9" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Caminhada leve juntos (30 min)</div><div class="task-meta"><span class="tag tag-g">Saúde</span><span class="tag tag-a">Juntos</span><span class="time-tag">17h15 – 17h45</span></div></div></div>
+  <div class="task-card" data-id="sex-10" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Banho — higiene pessoal noturna</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">17h45 – 18h15</span></div></div></div>
+  <div class="task-card" data-id="sex-11" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Jantar especial — momento do casal</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">19h em diante</span></div></div></div>
+  <button class="reset-btn" onclick="resetDay('sex')">Limpar marcações</button>
+</div>
+
+<!-- SÁBADO -->
+<div class="day-panel" id="sab">
+  <div class="tip-box"><strong>Sábado — limpeza + marmitas.</strong> Dividem a casa em 1h, depois montam as marmitas da semana juntos. Tarde completamente livre.</div>
+
+  <div class="section-label">Manhã</div>
+  <div class="task-card" data-id="sab-1" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Acordar + higiene pessoal</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">7h30 – 8h</span></div></div></div>
+  <div class="task-card" data-id="sab-2" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Café da manhã caprichado juntos</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">8h – 9h</span></div></div></div>
+  <div class="task-card" data-id="sab-3" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Fernanda: quarto + banheiro</div><div class="task-meta"><span class="tag tag-f">Fernanda</span><span class="time-tag">9h – 10h</span></div></div></div>
+  <div class="task-card" data-id="sab-4" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Noivo: sala + cozinha + varrer tudo</div><div class="task-meta"><span class="tag tag-n">Noivo</span><span class="time-tag">9h – 10h</span></div></div></div>
+  <div class="task-card" data-id="sab-5" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Trocar roupa de cama + colocar roupa pra lavar</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">10h – 10h30</span></div></div></div>
+  <div class="task-card" data-id="sab-6" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Montar marmitas da semana juntos</div><div class="task-meta"><span class="tag tag-g">Saúde</span><span class="tag tag-a">Juntos</span><span class="time-tag">10h30 – 12h30</span></div></div></div>
+
+  <div class="section-label">Tarde — livre</div>
+  <div class="task-card" data-id="sab-7" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Caminhada longa juntos (45–60 min)</div><div class="task-meta"><span class="tag tag-g">Saúde</span><span class="tag tag-a">Juntos</span><span class="time-tag">14h – 15h</span></div></div></div>
+  <div class="task-card" data-id="sab-8" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Tempo livre — passeio, visita, filme, descanso</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">15h em diante</span></div></div></div>
+  <div class="task-card" data-id="sab-9" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Banho noturno + recolher roupas lavadas</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">Final do dia</span></div></div></div>
+  <button class="reset-btn" onclick="resetDay('sab')">Limpar marcações</button>
+</div>
+
+<!-- DOMINGO -->
+<div class="day-panel" id="dom">
+  <div class="tip-box"><strong>Domingo — descanso e preparo.</strong> As marmitas já estão feitas do sábado. Domingo é só revisar a semana e recarregar.</div>
+
+  <div class="section-label">Manhã</div>
+  <div class="task-card" data-id="dom-1" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Acordar + higiene pessoal</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">8h – 8h30</span></div></div></div>
+  <div class="task-card" data-id="dom-2" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Café da manhã com calma — sem telas por 30 min</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">8h30 – 9h30</span></div></div></div>
+  <div class="task-card" data-id="dom-3" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Dobrar e guardar roupas do sábado</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">9h30 – 10h</span></div></div></div>
+
+  <div class="section-label">Tarde</div>
+  <div class="task-card" data-id="dom-4" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Descanso livre — série, leitura, cochilo</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">11h – 16h</span></div></div></div>
+  <div class="task-card" data-id="dom-5" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Caminhada leve juntos (30 min)</div><div class="task-meta"><span class="tag tag-g">Saúde</span><span class="tag tag-a">Juntos</span><span class="time-tag">16h – 16h30</span></div></div></div>
+  <div class="task-card" data-id="dom-6" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Revisar agenda da semana juntos (15 min)</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">17h</span></div></div></div>
+  <div class="task-card" data-id="dom-7" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Banho noturno + jantar leve</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">18h – 19h30</span></div></div></div>
+  <div class="task-card" data-id="dom-8" onclick="toggle(this)"><div class="check-circle"><svg class="check-icon" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></div><div class="task-body"><div class="task-title">Dormir cedo — preparar segunda</div><div class="task-meta"><span class="tag tag-a">Juntos</span><span class="time-tag">22h</span></div></div></div>
+  <button class="reset-btn" onclick="resetDay('dom')">Limpar marcações</button>
+</div>
+
+<!-- CARDÁPIO -->
+<div class="day-panel" id="cardapio">
+  <div class="tip-box"><strong>Marmitas prontas do sábado.</strong> Durante a semana é só pegar, aquecer e montar a salada. Almoço resolvido em 10 minutos.</div>
+  <div class="info-card">
+    <h3>☀️ Café da manhã</h3>
+    <div class="info-row"><span class="info-name">Opção 1</span><span class="info-detail">Ovo mexido + pão integral + café s/ açúcar</span></div>
+    <div class="info-row"><span class="info-name">Opção 2</span><span class="info-detail">Tapioca com ovo ou queijo + suco natural</span></div>
+    <div class="info-row"><span class="info-name">Opção 3</span><span class="info-detail">Vitamina de banana com aveia + ovo cozido</span></div>
+  </div>
+  <div class="info-card">
+    <h3>🥡 Marmitas (montar no sábado)</h3>
+    <div class="info-row"><span class="info-name">Proteína</span><span class="info-detail">Frango grelhado ou carne moída ou atum</span></div>
+    <div class="info-row"><span class="info-name">Carboidrato</span><span class="info-detail">Arroz integral ou batata doce cozida</span></div>
+    <div class="info-row"><span class="info-name">Legume</span><span class="info-detail">Abobrinha, cenoura, brócolis ou feijão</span></div>
+    <div class="info-row"><span class="info-name">Salada</span><span class="info-detail">Montar na hora — folha + tomate + azeite</span></div>
+    <div class="info-row"><span class="info-name">Rendimento</span><span class="info-detail">5 marmitas cada = semana toda coberta</span></div>
+  </div>
+  <div class="info-card">
+    <h3>🌙 Jantar (leve)</h3>
+    <div class="info-row"><span class="info-name">Segunda</span><span class="info-detail">Sopa de legumes ou omelete</span></div>
+    <div class="info-row"><span class="info-name">Terça</span><span class="info-detail">Lanche leve antes da terapia — jantar após</span></div>
+    <div class="info-row"><span class="info-name">Quarta</span><span class="info-detail">Ovo mexido + tapioca + salada</span></div>
+    <div class="info-row"><span class="info-name">Quinta</span><span class="info-detail">Macarrão integral + proteína + molho de tomate</span></div>
+    <div class="info-row"><span class="info-name">Sexta</span><span class="info-detail">Livre — jantar especial do casal</span></div>
+    <div class="info-row"><span class="info-name">Sáb / Dom</span><span class="info-detail">Livre com moderação</span></div>
+  </div>
+  <div class="info-card">
+    <h3>🍎 Lanches</h3>
+    <div class="info-row"><span class="info-name">Manhã</span><span class="info-detail">Fruta + castanhas ou iogurte natural</span></div>
+    <div class="info-row"><span class="info-name">Tarde</span><span class="info-detail">Fruta ou barra de cereal sem açúcar</span></div>
+  </div>
+  <div class="tip-box" style="margin-top:4px"><strong>Regra simples:</strong> Proteína em toda refeição, carboidrato moderado, prato colorido. Consistência bate dieta radical sempre.</div>
+</div>
+
+<!-- EXERCÍCIO -->
+<div class="day-panel" id="exercicio">
+  <div class="tip-box"><strong>Sem academia.</strong> Meta das primeiras 4 semanas: não faltar mais de 2 atividades. Hábito primeiro, performance depois.</div>
+  <div class="info-card">
+    <h3>📅 Semana de movimento</h3>
+    <div class="info-row"><span class="info-name">Segunda</span><span class="info-detail">🚶 Caminhada 30 min</span></div>
+    <div class="info-row"><span class="info-name">Terça</span><span class="info-detail">💪 Treino funcional 30 min</span></div>
+    <div class="info-row"><span class="info-name">Quarta</span><span class="info-detail">🚶 Caminhada 30 min</span></div>
+    <div class="info-row"><span class="info-name">Quinta</span><span class="info-detail">💪 Treino funcional 30 min</span></div>
+    <div class="info-row"><span class="info-name">Sexta</span><span class="info-detail">🚶 Caminhada leve 30 min</span></div>
+    <div class="info-row"><span class="info-name">Sábado</span><span class="info-detail">🚶 Caminhada longa 45–60 min</span></div>
+    <div class="info-row"><span class="info-name">Domingo</span><span class="info-detail">🚶 Caminhada leve 30 min</span></div>
+  </div>
+  <div class="info-card">
+    <h3>💪 Treino Funcional (Ter e Qui — 30 min)</h3>
+    <div class="exercise-block">
+      <h4>Circuito — 3 rounds</h4>
+      <div class="ex-row">Aquecimento: 5 min caminhada no lugar + mobilidade</div>
+      <div class="ex-row">10 agachamentos + 10 flexões (joelho ok) + 20 abdominais</div>
+      <div class="ex-row">10 avanços alternados + 30s prancha + 15 elevações de quadril</div>
+      <div class="ex-row">Alongamento final: 5 min</div>
+    </div>
+  </div>
+  <div class="tip-box" style="margin-top:4px"><strong>Dica home office:</strong> Levante a cada 1h por 5 min. Simples e faz diferença real no metabolismo de quem fica sentado o dia todo.</div>
+</div>
+
+</div>
+
+<script>
+  document.querySelector('.day-selector').addEventListener('click', e => {
+    const pill = e.target.closest('.day-pill');
+    if (!pill) return;
+    document.querySelectorAll('.day-pill').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.day-panel').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    document.getElementById(pill.dataset.day).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  const saved = JSON.parse(localStorage.getItem('rotina-v4') || '{}');
+  Object.keys(saved).forEach(id => {
+    if (saved[id]) { const el = document.querySelector(`[data-id="${id}"]`); if (el) el.classList.add('done'); }
+  });
+
+  function toggle(card) {
+    card.classList.toggle('done');
+    const state = JSON.parse(localStorage.getItem('rotina-v4') || '{}');
+    state[card.dataset.id] = card.classList.contains('done');
+    localStorage.setItem('rotina-v4', JSON.stringify(state));
+  }
+
+  function resetDay(day) {
+    const cards = document.querySelectorAll(`#${day} .task-card`);
+    const state = JSON.parse(localStorage.getItem('rotina-v4') || '{}');
+    cards.forEach(c => { c.classList.remove('done'); state[c.dataset.id] = false; });
+    localStorage.setItem('rotina-v4', JSON.stringify(state));
+  }
+</script>
+</body>
+</html>
